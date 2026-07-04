@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca - Emprestimos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-900">
+<main class="mx-auto max-w-6xl px-4 py-8">
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold">Sistema da Biblioteca</h1>
+        <p class="mt-2 text-slate-600">Operacoes de emprestimo, renovacao e devolucao.</p>
+    </header>
+
+    <nav class="mb-8 flex gap-3 text-sm">
+        <a class="rounded bg-white px-4 py-2 font-medium text-slate-700 shadow" th:href="@{/books}">Livros</a>
+        <a class="rounded bg-white px-4 py-2 font-medium text-slate-700 shadow" th:href="@{/users}">Usuarios</a>
+        <a class="rounded bg-blue-600 px-4 py-2 font-medium text-white" th:href="@{/loans}">Emprestimos</a>
+    </nav>
+
+    <section class="mb-6" x-data="{ open: true }" x-show="open" th:if="${success}">
+        <div class="flex items-center justify-between rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-800">
+            <span th:text="${success}"></span>
+            <button class="text-xs font-semibold uppercase" @click="open = false">Fechar</button>
+        </div>
+    </section>
+
+    <section class="mb-6" x-data="{ open: true }" x-show="open" th:if="${error}">
+        <div class="flex items-center justify-between rounded border border-red-300 bg-red-50 px-4 py-3 text-red-800">
+            <span th:text="${error}"></span>
+            <button class="text-xs font-semibold uppercase" @click="open = false">Fechar</button>
+        </div>
+    </section>
+
+    <section class="mb-6 rounded bg-white p-6 shadow">
+        <h2 class="mb-4 text-xl font-semibold">Novo emprestimo</h2>
+        <form class="grid gap-4 md:grid-cols-3" method="post" th:action="@{/loans}">
+            <div>
+                <label class="mb-1 block text-sm font-medium">Usuario</label>
+                <select class="w-full rounded border border-slate-300 px-3 py-2" name="userId" required>
+                    <option value="">Selecione</option>
+                    <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.name + ' (' + user.status + ')'}"></option>
+                </select>
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium">Livro</label>
+                <select class="w-full rounded border border-slate-300 px-3 py-2" name="bookId" required>
+                    <option value="">Selecione</option>
+                    <option th:each="book : ${books}" th:value="${book.id}" th:text="${book.name + ' (' + book.isbn + ')'}"></option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button class="w-full rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" type="submit">Registrar emprestimo</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="rounded bg-white p-6 shadow">
+        <h2 class="mb-4 text-xl font-semibold">Emprestimos ativos</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">ID</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">Usuario</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">Livro</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">Retirada</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">Prazo</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">Acoes</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                <tr th:if="${#lists.isEmpty(loans)}">
+                    <td class="px-3 py-3 text-sm text-slate-600" colspan="6">Nenhum emprestimo ativo.</td>
+                </tr>
+                <tr th:each="loan : ${loans}">
+                    <td class="px-3 py-3 text-sm" th:text="${loan.id}"></td>
+                    <td class="px-3 py-3 text-sm" th:text="${loan.user.name}"></td>
+                    <td class="px-3 py-3 text-sm" th:text="${loan.book.name}"></td>
+                    <td class="px-3 py-3 text-sm" th:text="${#temporals.format(loan.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td class="px-3 py-3 text-sm" th:text="${#temporals.format(loan.createdAt.plusDays(30), 'dd/MM/yyyy HH:mm')}"></td>
+                    <td class="px-3 py-3 text-sm">
+                        <div class="flex gap-2">
+                            <form method="post" th:action="@{/loans/{id}/checkin(id=${loan.id})}">
+                                <button class="rounded bg-amber-500 px-3 py-1 text-white hover:bg-amber-600" type="submit">Renovar</button>
+                            </form>
+                            <form method="post" th:action="@{/loans/{id}/return(id=${loan.id})}">
+                                <button class="rounded bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-700" type="submit">Devolver</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

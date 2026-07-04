@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: turma6
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/turma6}
+    username: ${DB_USER:turma6}
+    password: ${DB_PASSWORD:turma6}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true

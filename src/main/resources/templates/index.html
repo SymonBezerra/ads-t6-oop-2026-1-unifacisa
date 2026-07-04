@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management</title>
+</head>
+<body>
+<h1>Library Management</h1>
+
+<p th:if="${success}" th:text="${success}" style="color: green;"></p>
+<p th:if="${error}" th:text="${error}" style="color: red;"></p>
+
+<h2>Create Book</h2>
+<form method="post" th:action="@{/books}">
+    <label>Name: <input type="text" name="name"></label>
+    <label>ISBN: <input type="number" name="isbn"></label>
+    <button type="submit">Create book</button>
+</form>
+
+<h2>Create User</h2>
+<form method="post" th:action="@{/users}">
+    <label>Name: <input type="text" name="name"></label>
+    <button type="submit">Create user</button>
+</form>
+
+<h2>Create Loan</h2>
+<form method="post" th:action="@{/loans}">
+    <label>User:
+        <select name="userId" required>
+            <option value="">Select user</option>
+            <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.name + ' (' + user.status + ')'}"></option>
+        </select>
+    </label>
+    <label>Book:
+        <select name="bookId" required>
+            <option value="">Select book</option>
+            <option th:each="book : ${books}" th:value="${book.id}" th:text="${book.name + ' (' + book.isbn + ')'}"></option>
+        </select>
+    </label>
+    <button type="submit">Loan book</button>
+</form>
+
+<h2>Active Loans</h2>
+<table border="1" cellpadding="6">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>User</th>
+        <th>Book</th>
+        <th>Taken At</th>
+        <th>Due Date</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${#lists.isEmpty(loans)}">
+        <td colspan="6">No active loans</td>
+    </tr>
+    <tr th:each="loan : ${loans}">
+        <td th:text="${loan.id}"></td>
+        <td th:text="${loan.user.name}"></td>
+        <td th:text="${loan.book.name}"></td>
+        <td th:text="${#temporals.format(loan.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+        <td th:text="${#temporals.format(loan.createdAt.plusDays(30), 'yyyy-MM-dd HH:mm')}"></td>
+        <td>
+            <form method="post" th:action="@{/loans/{id}/checkin(id=${loan.id})}" style="display: inline;">
+                <button type="submit">Check in</button>
+            </form>
+            <form method="post" th:action="@{/loans/{id}/return(id=${loan.id})}" style="display: inline;">
+                <button type="submit">Return</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
